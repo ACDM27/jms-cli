@@ -1,7 +1,9 @@
 # JMS CLI
 
+[Apache-2.0](LICENSE) · [安全报告与发布验签](SECURITY.md)
+
 [![Build and release](https://github.com/ACDM27/jms-cli/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/ACDM27/jms-cli/actions/workflows/release.yml)
-[![预发布](https://img.shields.io/badge/preview-v3.2.0--rc1-orange)](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc1)
+[![预发布](https://img.shields.io/badge/preview-v3.2.0--rc2-orange)](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc2)
 ![平台](https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-2563eb)
 
 通过 JumpServer 为运维人员和 AI 助手提供只读巡检。你选择资产和授权时长，AI 在会话内查询负载、磁盘和内存。用完随时锁定。
@@ -13,30 +15,30 @@
 
 ## 安装
 
-无需登录 GitHub，直接从[版本下载页](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc1)选择系统对应的 ZIP，核验 SHA-256 后解压。下载客户端不会授予服务器访问权限。
+无需登录 GitHub，直接从[版本下载页](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc2)选择系统对应的 ZIP，按[验签说明](SECURITY.md)验证后解压。下载客户端不会授予服务器访问权限。
 
 如需脚本安装，请准备已登录的 [GitHub CLI](https://cli.github.com/) 和 Python 3.9+，复制对应的一行即可。可先查看[安装脚本](install.py)。
 
 **Windows x64 · PowerShell**
 
 ```powershell
-gh api -H "Accept: application/vnd.github.raw+json" "repos/ACDM27/jms-cli/contents/install.py?ref=v3.2.0-rc1" | python -I -
+gh api -H "Accept: application/vnd.github.raw+json" "repos/ACDM27/jms-cli/contents/install.py?ref=v3.2.0-rc2" | python -I -
 ```
 
 **macOS / Linux · Intel、AMD 64 位或 ARM64**
 
 ```bash
-gh api -H 'Accept: application/vnd.github.raw+json' 'repos/ACDM27/jms-cli/contents/install.py?ref=v3.2.0-rc1' | python3 -I -
+gh api -H 'Accept: application/vnd.github.raw+json' 'repos/ACDM27/jms-cli/contents/install.py?ref=v3.2.0-rc2' | python3 -I -
 ```
 
-脚本按系统架构下载 ZIP，核对 SHA-256 和程序版本，再替换用户目录中的同名程序。无需管理员权限，不修改 SSH 密钥、策略或 PATH。自动构建包未做平台签名或企业签名，摘要和包来自同一 GitHub Release。
+脚本按系统架构下载 ZIP，通过 GitHub CLI 验证 Sigstore 构建证明、版本标签、SHA-256 和程序版本，再替换用户目录中的同名程序。无需管理员权限，不修改 SSH 密钥、策略或 PATH。自动构建包未做平台签名或企业签名，摘要和包来自同一 GitHub Release。
 
 | 环境 | 验证安装 | 当前终端启用短命令 |
 | --- | --- | --- |
 | PowerShell | `& "$HOME\.local\bin\jms.exe" version` | `$env:Path = "$HOME\.local\bin;$env:Path"` |
 | bash / zsh | `~/.local/bin/jms version` | `export PATH="$HOME/.local/bin:$PATH"` |
 
-预期输出为 `3.2.0-rc1`。也可以在[下载页](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc1)手动下载对应 ZIP 和 `SHA256SUMS.txt`，核验后解压。ZIP 包含可选的 Codex Skill，脚本仅安装 CLI。
+预期输出为 `3.2.0-rc2`。也可以在[下载页](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc2)手动下载对应 ZIP 和 `provenance.json`，按[验签说明](SECURITY.md)验证后解压。ZIP 包含可选的 Codex Skill，脚本仅安装 CLI。
 
 ## 首次连接
 
@@ -106,6 +108,6 @@ codex mcp add jms -- "$(command -v jms)" mcp serve
 
 ## 开发和发布
 
-使用 Go 1.26.2 和 PowerShell 7 运行 `./build.ps1`。提交到 main 或创建 PR 会触发测试、五平台编译和 Linux 安装校验。维护者推送与程序版本一致的新标签（例如 `v3.2.0-rc1`）后，[Actions](.github/workflows/release.yml) 自动上传五个 ZIP 和校验清单。带 rc 后缀的版本标记为预发布。
+使用 Go 1.26.2 和 PowerShell 7 运行 `./build.ps1`。提交到 main 或创建 PR 会触发测试、五平台编译和 Linux 安装校验。维护者推送与程序版本一致的新标签（例如 `v3.2.0-rc2`）后，[Actions](.github/workflows/release.yml) 自动上传五个 ZIP 和校验清单。带 rc 后缀的版本标记为预发布。
 
 [详细操作与安全边界](GUIDE.md) · [企业离线签名](RELEASE.md) · [第三方声明](NOTICE.txt)

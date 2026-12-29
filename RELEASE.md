@@ -1,10 +1,10 @@
-# 企业离线签名 3.2.0-rc1 发布检查
+# 企业离线签名 3.2.0-rc2 发布检查
 
-以下流程仅适用于管理员单独签名的企业包。GitHub Actions 自动构建只提供 SHA-256 校验，不能使用下列签名命令。
+以下流程仅适用于管理员单独签名的企业包。GitHub Actions 自动构建使用 [Sigstore 验签](SECURITY.md)，不能使用下列签名命令。
 
 本版本适合受控试用。发行签名采用独立 Ed25519 清单签名，未使用 Windows Authenticode 或 Apple 公证。仅在可信渠道预先获得发行公钥和验签工具后再核验压缩包。不要信任与未知下载一起提供的验签工具。验签命令需要 Python 和 cryptography。
 
-    python verify_release.py release/jms-3.2.0-rc1-windows-amd64.zip
+    python verify_release.py release/jms-3.2.0-rc2-windows-amd64.zip
 
 将 SHA256SUMS.txt 及 SHA256SUMS.txt.sig 放在 ZIP 所在目录。已安装且独立信任的本版 jms verify release 也可核对整个发行目录的六个包。签名只覆盖清单中列出的 ZIP 文件。
 

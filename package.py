@@ -11,8 +11,8 @@ for mod in ["std"]+sorted(set(run("go","list","-deps","-f","{{if .Module}}{{if n
 Path("NOTICE.txt").write_text("\n\n".join(notices),encoding="utf8")
 checks=[]
 for platform in ["windows-amd64","linux-amd64","linux-arm64","darwin-amd64","darwin-arm64","source"]:
-    f=d/("jms-3.2.0-rc1-"+platform+".zip")
-    files={n:n for n in ("README.md","GUIDE.md","AI.md","RELEASE.md","NOTICE.txt","release.pub","skills/jms-ops/SKILL.md","skills/jms-ops/agents/openai.yaml")}
+    f=d/("jms-3.2.0-rc2-"+platform+".zip")
+    files={n:n for n in ("LICENSE","SECURITY.md","README.md","GUIDE.md","AI.md","RELEASE.md","NOTICE.txt","release.pub","skills/jms-ops/SKILL.md","skills/jms-ops/agents/openai.yaml")}
     if platform=="source":
         files.update({n:n for n in ("main.go","onboard.go","onboard_test.go","ONBOARD.md","server/jms-read","ADMIN.md","policy.example.json","enterprise.go","approval.go","audit.go","enterprise_test.go","assets.go","assets_test.go","mcp.go","smoke.py","main_test.go","go.mod","go.sum","known_hosts","package.py","verify_release.py","build.ps1","ssh.go","session.go","verify.go","secure_windows.go","secure_unix.go","tools/enroll.py","tools/sign/main_windows.go")})
     elif platform=="windows-amd64": files["jms.exe"]="jms.exe"

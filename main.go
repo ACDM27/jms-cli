@@ -317,7 +317,7 @@ func main() {
 	}()
 	switch a[0] {
 	case "version", "--version":
-		fmt.Println("3.2.0-rc1")
+		fmt.Println("3.2.0-rc2")
 		return
 
 	case "doctor":

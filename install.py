@@ -1,4 +1,4 @@
-"""Install the JMS binary for the current user from a private GitHub release."""
+"""Install the JMS binary for the current user from a signed GitHub release."""
 import argparse
 import hashlib
 import os
@@ -17,6 +17,13 @@ def install(source, dest, version, target):
     data = (source / archive).read_bytes()
     if hashlib.sha256(data).hexdigest() + '  ' + archive not in sums:
         raise SystemExit('SHA-256 mismatch')
+    with tempfile.TemporaryDirectory() as stage:
+        candidate = Path(stage) / archive
+        candidate.write_bytes(data)
+        subprocess.run(['gh', 'attestation', 'verify', str(candidate),
+                        '--repo', 'ACDM27/jms-cli', '--bundle', str(source / 'provenance.json'),
+                        '--signer-workflow', 'ACDM27/jms-cli/.github/workflows/release.yml',
+                        '--source-ref', 'refs/tags/v' + version, '--deny-self-hosted-runners'], check=True)
     import io
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         binary = z.read(name)
@@ -33,7 +40,7 @@ def install(source, dest, version, target):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
-    cli.add_argument('--version', default='3.2.0-rc1')
+    cli.add_argument('--version', default='3.2.0-rc2')
     cli.add_argument('--prefix', type=Path, default=Path.home() / '.local' / 'bin')
     cli.add_argument('--local', type=Path)
     args = cli.parse_args()
@@ -48,5 +55,5 @@ if __name__ == '__main__':
         if not args.local:
             subprocess.run(['gh', 'release', 'download', 'v' + args.version,
                             '--repo', 'ACDM27/jms-cli', '--dir', tmp,
-                            '-p', f'jms-{args.version}-{target}.zip', '-p', 'SHA256SUMS.txt'], check=True)
+                            '-p', f'jms-{args.version}-{target}.zip', '-p', 'SHA256SUMS.txt', '-p', 'provenance.json'], check=True)
         install(args.local or Path(tmp), args.prefix.resolve(), args.version, target)
