@@ -1,0 +1,49 @@
+#!/usr/bin/python3 -I
+"""Restricted shell for a dedicated, non-sudo JumpServer pilot account."""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import syslog
+
+COMMANDS = {
+    "hostname": ["/bin/hostname"],
+    "id -un": ["/usr/bin/id", "-un"],
+    "whoami": ["/usr/bin/whoami"],
+    "uptime": ["/usr/bin/uptime"],
+    "df -h /": ["/bin/df", "-h", "/"],
+    "free -h": ["/usr/bin/free", "-h"],
+    "uname -sr": ["/bin/uname", "-sr"],
+    "date -u": ["/bin/date", "-u"],
+}
+SUFFIX = re.compile(r" && printf '\\n(JMS_OK_[A-Z2-7]{26})\\n'$")
+
+def main():
+    raw = os.environ.get("SSH_ORIGINAL_COMMAND", "")
+    src = os.environ.get("SSH_CONNECTION", "").split()
+    syslog.openlog("jms-enterprise", syslog.LOG_PID, syslog.LOG_AUTH)
+    match = SUFFIX.search(raw)
+    action = raw[:match.start()] if match else raw
+    if (os.getuid() == 0 or sys.argv[1:] != ["-c", "jms-read"] or
+            not src or src[0] != "192.0.2.11" or action not in COMMANDS or
+            any(c in raw for c in "\r\n")):
+        syslog.syslog(syslog.LOG_WARNING, "deny uid=%s hash=%s" %
+                      (os.getuid(), hashlib.sha256(os.fsencode(raw)).hexdigest()[:20]))
+        print("Denied by server policy", file=sys.stderr)
+        return 126
+    tag = match.group(1) if match else "manual"
+    env = {"PATH": "/usr/bin:/bin", "LC_ALL": "C", "HOME": "/var/empty"}
+    syslog.syslog("start uid=%s action=%s trace=%s" % (os.getuid(), action, tag))
+    try:
+        rc = subprocess.run(COMMANDS[action], cwd="/", stdin=subprocess.DEVNULL,
+                            timeout=12, env=env, shell=False).returncode
+    except (OSError, subprocess.TimeoutExpired):
+        rc = 124
+    syslog.syslog("finish uid=%s action=%s trace=%s rc=%s" % (os.getuid(), action, tag, rc))
+    if rc == 0 and match:
+        print("\n" + tag)
+    return rc
+
+if __name__ == "__main__":
+    sys.exit(main())

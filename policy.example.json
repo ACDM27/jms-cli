@@ -1,0 +1,11 @@
+{
+  "Version":"jms-3.1",
+  "User":"example",
+  "Subject":"REPLACE_WITH_VERIFIED_IDENTITY_DIGEST",
+  "Lark":"C:\\Tools\\lark-cli.exe",
+  "LarkHash":"REPLACE_WITH_VERIFIED_BINARY_DIGEST",
+  "Expires":"2000-01-01T00:00:00Z",
+  "Targets":{"lab":{"address":"192.0.2.4","account":"jmsai_demo"}},
+  "Read":["hostname","id -un","uptime","df -h /"],
+  "Approval":{}
+}

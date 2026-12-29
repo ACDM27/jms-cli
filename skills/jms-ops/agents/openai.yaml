@@ -1,0 +1,4 @@
+interface:
+  display_name: "JMS 堡垒机巡检"
+  short_description: "查看个人授权主机，检查指定服务器的负载、磁盘和运行状态"
+  default_prompt: "使用 $jms-ops 核对当前授权目标，并查询主机名、负载和磁盘占用。"
