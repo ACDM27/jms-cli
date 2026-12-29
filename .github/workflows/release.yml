@@ -1,0 +1,75 @@
+name: Build and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Test and cross-compile
+        shell: pwsh
+        run: ./build.ps1
+      - name: Package and verify
+        run: |
+          set -eu
+          chmod +x jms-linux-amd64
+          version=$(./jms-linux-amd64 version)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          mkdir dist
+          for platform in windows-amd64 darwin-amd64 darwin-arm64 linux-amd64 linux-arm64; do
+            file=jms-$platform
+            name=jms
+            if [[ "$platform" == windows-* ]]; then file=jms.exe; name=jms.exe; fi
+            mkdir -p stage
+            install -m755 "$file" "stage/$name"
+            cp -r README.md NOTICE.txt AI.md skills stage/
+            (cd stage && zip -qr "../dist/jms-$version-$platform.zip" .)
+            rm -rf stage
+          done
+          (cd dist && sha256sum *.zip > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+          python3 install.py --local dist --prefix "$RUNNER_TEMP/bin" --version "$version"
+          test "$("$RUNNER_TEMP/bin/jms" version)" = "$version"
+          echo bad >> "dist/jms-$version-linux-amd64.zip"
+          if python3 install.py --local dist --prefix "$RUNNER_TEMP/bin" --version "$version"; then exit 1; fi
+          truncate -s -4 "dist/jms-$version-linux-amd64.zip"
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+        with:
+          name: packages
+          path: dist/
+          retention-days: 3
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - name: Publish verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-rc* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "JMS $GITHUB_REF_NAME" "${flags[@]}" --notes "通用试用包，内置示例网关。SHA-256 校验，无企业签名。安装与部署请查看该标签的 README。" *.zip SHA256SUMS.txt
