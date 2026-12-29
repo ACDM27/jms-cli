@@ -9,11 +9,13 @@
 [安装](#安装) · [首次连接](#首次连接) · [接入-ai](#接入-ai) · [命令速查](#命令速查) · [管理员指南](ADMIN.md) · [版本下载](https://github.com/ACDM27/jms-cli/releases)
 
 > [!IMPORTANT]
-> **当前为企业试点版。** 通用客户端不含真实网关、个人配置或密钥。请向管理员领取企业接入地址或本机签名包。首次导入新公钥需要额外的本人 JumpServer 授权。详见[接入指南](ONBOARD.md)。
+> **JMS CLI 已开放下载。** 通用客户端不含真实网关、个人配置或密钥。请向管理员领取企业接入地址或本机签名包。首次导入新公钥需要额外的本人 JumpServer 授权。详见[接入指南](ONBOARD.md)。
 
 ## 安装
 
-私有仓库仅对有读取权限的成员开放。准备 [GitHub CLI](https://cli.github.com/) 和 Python 3.9+，首次使用先运行 `gh auth login`。已登录的用户复制对应的一行即可。可先查看[安装脚本](install.py)。
+无需登录 GitHub，直接从[版本下载页](https://github.com/ACDM27/jms-cli/releases/tag/v3.2.0-rc1)选择系统对应的 ZIP，核验 SHA-256 后解压。下载客户端不会授予服务器访问权限。
+
+如需脚本安装，请准备已登录的 [GitHub CLI](https://cli.github.com/) 和 Python 3.9+，复制对应的一行即可。可先查看[安装脚本](install.py)。
 
 **Windows x64 · PowerShell**
 
@@ -97,7 +99,7 @@ codex mcp add jms -- "$(command -v jms)" mcp serve
 
 ## 常见问题
 
-- **下载时出现 404**。运行 `gh auth status` 和 `gh repo view ACDM27/jms-cli` 检查账号及仓库权限。
+- **下载时出现 404**。请从[发布列表](https://github.com/ACDM27/jms-cli/releases)确认版本与文件名。
 - **doctor 失败**。确认已运行 jms onboard并请管理员复核 SSH 主机公钥。不要跳过校验。
 - **能看到资产但不能执行**。检查签名策略、堡垒机账号授权、当前解锁目标及命令白名单。单次最多授权 30 分钟。
 - **AI 能重启服务吗？** 试点默认拒绝高风险操作，MCP 不提供审批和重启接口。服务器侧还应配置无 sudo 账号和[强制命令](server/jms-read)。本机日志无法替代独立审计。
