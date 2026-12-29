@@ -161,10 +161,40 @@ func enterpriseOp(ctx context.Context, c Config, alias string, t Target, k ssh.S
 		}
 		who, e := p.verify(ctx, c.User)
 		if e != nil {
-			return denied("飞书身份校验失败")
+			return denied("飞书身份校验失败，请本人执行 jms auth login")
 		}
 		if !p.Expires.After(time.Now()) {
 			return denied("策略过期")
+		}
+		if mode, direct := ctx.Value(readModeKey{}).(string); direct {
+			if mode != modeID(p) || !enabled(p) || (op != "run" && op != "assets") {
+				return denied("只读授权已关闭")
+			}
+			var closeKey func()
+			k, closeKey, e = readSigner(ctx, src == "cli")
+			if e != nil {
+				return denied(e.Error())
+			}
+			defer closeKey()
+			ctx = context.WithValue(ctx, enrollmentKey{}, p)
+			inv, err := discover(ctx, c, k)
+			if err != nil {
+				return Result{Status: "sync_error", Exit: 8, Err: "堡垒机授权同步失败"}
+			}
+			latest, err := loadPolicy()
+			if err != nil || modeID(latest) != mode || !enabled(latest) || ctx.Err() != nil {
+				return denied("授权已变更")
+			}
+			if op == "assets" {
+				b, _ := json.Marshal(filter(inv, p))
+				return Result{Status: "ok", Out: string(b)}
+			}
+			if !directTarget(inv, t) {
+				return denied("目标不在实时授权列表或匹配不唯一")
+			}
+			if _, err = p.verify(ctx, c.User); err != nil || !enabled(p) {
+				return denied("请重新进行飞书授权")
+			}
 		}
 		switch op {
 		case "run":
@@ -221,6 +251,10 @@ func authCLI(a []string, c Config) {
 	r := logged(ev, func() Result {
 		if a[1] == "login" {
 			terminal()
+			if call("status", Request{}).Status != "locked" {
+				return denied("请先关闭限时会话")
+			}
+			disableRead()
 			if e := p.login(ctx); e != nil {
 				return denied(e.Error())
 			}
@@ -230,5 +264,8 @@ func authCLI(a []string, c Config) {
 		}
 		return Result{Status: "verified", Out: c.User}
 	})
+	if r.Status == "verified" && a[1] == "login" {
+		enableRead(p)
+	}
 	finish(r)
 }

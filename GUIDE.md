@@ -1,4 +1,4 @@
-# JMS 3.2 企业试点操作指南
+# JMS 3.3 企业试点操作指南
 
 新设备先按[接入指南](ONBOARD.md)执行 jms onboard。下文也保留了旧版手动注册方式。
 
@@ -11,11 +11,10 @@ Windows 在解压目录的 PowerShell 中运行。macOS、Linux 将 .\jms.exe �
     .\jms.exe auth whoami
     .\jms.exe asset list
     .\jms.exe actions
-    .\jms.exe unlock lab 10
 
 auth login 使用飞书设备授权的基础资料范围。Windows 打开本地二维码，其他系统在终端显示图片路径。只扫描本人发起的授权，核对飞书应用。二维码有效期最多 10 分钟。成功或失败退出时删除临时二维码。已有有效登录可直接使用 whoami。lock 不会退出独立的飞书客户端登录。飞书会话失效或 CLI 更新后，应重新核验登录或由管理员重新签发策略。
 
-保持解锁窗口打开，在另一个终端或授权的 AI 端执行只读巡检。
+本人登录后直接巡检。Windows DPAPI 密钥可直接使用，口令密钥可通过本机 ssh-agent 提供给 MCP。
 
     .\jms.exe status
     .\jms.exe run lab "id -un"
@@ -24,7 +23,7 @@ auth login 使用飞书设备授权的基础资料范围。Windows 打开本地�
     .\jms.exe audit
     .\jms.exe lock
 
-示例别名 lab 由策略指定。授权时间为用户请求时长、30 分钟上限和策略剩余时间的最小值。资产列表使用 Koko 主机菜单的中文或英文列，不做离线回退。若飞书或堡垒机不可用，不自动降级。每次命令均由堡垒机重新鉴权。当前企业版不提供自由 shell、apply、修改目标别名或指定其他资产账号。
+示例别名 lab 由策略指定。每次使用都验证飞书身份。只有主动选择 unlock 限时模式才有 30 分钟上限。资产列表使用 Koko 主机菜单的中文或英文列，不做离线回退。若飞书或堡垒机不可用，不自动降级。每次命令均由堡垒机重新鉴权。当前企业版不提供自由 shell、apply、修改目标别名或指定其他资产账号。
 
 ## 高风险操作
 

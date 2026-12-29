@@ -29,7 +29,7 @@ func verifyRelease(d string) {
 	seen := map[string]bool{}
 	for _, s := range lines {
 		h, n, ok := strings.Cut(s, "  ")
-		need(ok && ident.MatchString(n) && strings.HasPrefix(n, "jms-3.2.0-rc2-") && strings.HasSuffix(n, ".zip") && !seen[n], "文件名错误")
+		need(ok && ident.MatchString(n) && strings.HasPrefix(n, "jms-3.3.0-rc1-") && strings.HasSuffix(n, ".zip") && !seen[n], "文件名错误")
 		seen[n] = true
 		data, e := os.ReadFile(filepath.Join(d, n))
 		check(e)

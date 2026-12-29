@@ -31,7 +31,7 @@ try:
     tool("run",True,target="wrong",command="hostname")
     if len(sys.argv)>2:
         alias=sys.argv[2]
-        assert state["status"]=="unlocked" and state["target"]==alias
+        assert state["status"]=="ready" or (state["status"]=="unlocked" and state["target"]==alias)
         assert tool("assets")["hosts"]
         assert tool("run",target=alias,command="hostname",timeout=75)["status"]=="ok"
     else:

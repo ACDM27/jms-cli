@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"strings"
 	"testing"
 )
@@ -58,7 +59,7 @@ func TestResolve(t *testing.T) {
 }
 func TestMCPPolicy(t *testing.T) {
 	testDir(t)
-	if _, e := runMCP(Request{"lab", "hostname; uptime", 5}); e == nil {
+	if _, e := runMCP(context.Background(), Request{"lab", "hostname; uptime", 5}); e == nil {
 		t.Fatal("unexpected command")
 	}
 }

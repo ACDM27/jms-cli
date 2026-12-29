@@ -174,7 +174,8 @@ func onboard(args []string) {
 	need(call("status", Request{}).Status == "locked", "请先锁定旧会话")
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Minute)
 	defer cancel()
-	finish(logged(Event{Source: "cli", Action: "onboard"}, func() Result {
+	disableRead()
+	result := logged(Event{Source: "cli", Action: "onboard"}, func() Result {
 		b, e := readBootstrap(ctx, *site)
 		if e != nil {
 			return denied(e.Error())
@@ -236,7 +237,13 @@ func onboard(args []string) {
 			}
 			inv = filter(inv, p)
 			write(filepath.Join(dir, "enrolled.json"), raw)
-			return Result{Status: "enrolled", Out: fmt.Sprintf("%s 已验证个人公钥，已同步 %d 台授权主机，会话保持锁定", p.User, len(inv.Hosts))}
+			return Result{Status: "enrolled", Out: fmt.Sprintf("%s 已验证个人公钥，已同步 %d 台授权主机，已启用只读巡检", p.User, len(inv.Hosts))}
 		})
-	}))
+	})
+	if result.Status == "enrolled" {
+		p, e := loadPolicy()
+		check(e)
+		enableRead(p)
+	}
+	finish(result)
 }

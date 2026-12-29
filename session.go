@@ -52,7 +52,7 @@ func responseMAC(secret string, m message, r Result) []byte {
 }
 func path() string { return filepath.Join(dir, "session-v31.json") }
 func locked() Result {
-	return Result{Status: "locked", Exit: 6, Err: "未解锁、会话已过期或已关闭"}
+	return Result{Status: "locked", Exit: 6, Err: "已锁定，请本人执行 jms auth login 完成飞书授权"}
 }
 func call(op string, q Request) Result {
 	if _, e := os.Lstat(path()); os.IsNotExist(e) {

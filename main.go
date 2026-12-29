@@ -22,11 +22,11 @@ import (
 	"unicode"
 )
 
-const help = `JMS 3.2 企业自助接入版
+const help = `JMS 3.3 飞书授权巡检版
   onboard [--site HTTPS_ORIGIN] [--reuse] [--windows] [--bind]  获取签名策略、绑定公钥并同步资产
   auth login | auth whoami      飞书扫码 / 在线核验已登录身份
   init USER [--windows] | pubkey | migrate [--windows]
-  unlock NAME [分钟]            签名策略与 JumpServer 授权取交集
+  unlock NAME [分钟]            可选的限时单资产模式，日常只读无需解锁
   status | lock                 查看目标或关闭会话
   asset list | asset sync       仅列出策略内的授权主机
   run NAME "hostname"           只读执行，支持 JSON stdin
@@ -317,7 +317,7 @@ func main() {
 	}()
 	switch a[0] {
 	case "version", "--version":
-		fmt.Println("3.2.0-rc2")
+		fmt.Println("3.3.0-rc1")
 		return
 
 	case "doctor":
@@ -339,9 +339,9 @@ func main() {
 		return
 	}
 	if a[0] == "actions" {
-		p, e := loadPolicy()
+		commands, e := verifiedActions(context.Background())
 		check(e)
-		show(p.Read)
+		show(commands)
 		return
 	}
 	if a[0] == "mcp" {
@@ -360,12 +360,12 @@ func main() {
 	}
 	if a[0] == "lock" || a[0] == "status" {
 		need(len(a) == 1, "参数错误")
-		finish(call(a[0], Request{}))
+		finish(readCall(context.Background(), a[0], Request{}))
 		return
 	}
 	if a[0] == "run" {
 		q := parse(a, os.Stdin)
-		finish(call("run", q))
+		finish(readCall(context.Background(), "run", q))
 		return
 	}
 	var c Config
@@ -380,22 +380,12 @@ func main() {
 		migrate(c.User, len(a) == 2)
 	case "asset", "list":
 		need(len(a) == 1 && a[0] == "list" || len(a) == 2 && a[0] == "asset" && (a[1] == "list" || a[1] == "sync"), "asset list | asset sync")
-		if call("status", Request{}).Status == "unlocked" {
-			r := call("assets", Request{Timeout: 90})
-			if r.Exit != 0 {
-				finish(r)
-				return
-			}
-			fmt.Println(r.Out)
+		r := readCall(context.Background(), "assets", Request{Timeout: 90})
+		if r.Exit != 0 {
+			finish(r)
 			return
 		}
-		p, e := loadPolicy()
-		check(e)
-		_, e = p.verify(context.Background(), c.User)
-		check(e)
-		inv, e := discover(context.Background(), c, unlockKey())
-		check(e)
-		show(filter(inv, p))
+		fmt.Println(r.Out)
 	case "unlock":
 		terminal()
 		need(len(a) == 2 || len(a) == 3, "unlock NAME [分钟]")
@@ -423,6 +413,7 @@ func main() {
 		need(ttl > 0, "策略过期")
 		check(emit(Event{Trace: rand.Text(), User: c.User, Source: "cli", Action: "unlock", Target: a[1], Address: t.Address, Account: t.Account, Status: "verified"}))
 		fmt.Fprintf(os.Stderr, "飞书身份与资产已核验 %s → %s@%s\n", c.User, t.Account, t.Address)
+		disableRead()
 		serve(c.User, a[1], t, k, ttl, c)
 	case "risk":
 		need(len(a) == 4 && (a[1] == "request" || a[1] == "execute") && ident.MatchString(a[2]), "risk request NAME UNIT | risk execute NAME CODE")
