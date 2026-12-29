@@ -1,6 +1,6 @@
 ---
 name: jms-ops
-description: 通过 JMS 3.1 企业版 MCP 查看本人 JumpServer 授权主机和只读巡检结果，核对当前资产的 Linux 身份、负载、磁盘或内存。仅在用户明确要求堡垒机资产查询或服务器巡检时使用。
+description: 通过 JMS 3.2 企业版 MCP 查看本人 JumpServer 授权主机和只读巡检结果，核对当前资产的 Linux 身份、负载、磁盘或内存。仅在用户明确要求堡垒机资产查询或服务器巡检时使用。
 ---
 
 # 企业堡垒机巡检

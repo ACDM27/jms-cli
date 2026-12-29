@@ -22,7 +22,8 @@ import (
 	"unicode"
 )
 
-const help = `JMS 3.1 企业权限试点版
+const help = `JMS 3.2 企业自助接入版
+  onboard [--site HTTPS_ORIGIN] [--reuse] [--windows] [--bind]  获取签名策略、绑定公钥并同步资产
   auth login | auth whoami      飞书扫码 / 在线核验已登录身份
   init USER [--windows] | pubkey | migrate [--windows]
   unlock NAME [分钟]            签名策略与 JumpServer 授权取交集
@@ -316,10 +317,11 @@ func main() {
 	}()
 	switch a[0] {
 	case "version", "--version":
-		fmt.Println("3.1.0-rc1")
+		fmt.Println("3.2.0-rc1")
 		return
 
 	case "doctor":
+		paths()
 		doctor()
 		return
 	case "verify":
@@ -328,6 +330,10 @@ func main() {
 		return
 	}
 	paths()
+	if a[0] == "onboard" {
+		onboard(a[1:])
+		return
+	}
 	if a[0] == "audit" {
 		auditTail()
 		return

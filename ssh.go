@@ -27,7 +27,8 @@ func pinned() ssh.PublicKey {
 	return p
 }
 func doctor() {
-	expected := pinned()
+	gateway, expected, e := sshEndpoint(context.Background())
+	check(e)
 	var verified bool
 	config := &ssh.ClientConfig{User: "key-check", HostKeyCallback: func(_ string, _ net.Addr, k ssh.PublicKey) error {
 		verified = bytes.Equal(expected.Marshal(), k.Marshal())
@@ -51,7 +52,11 @@ func connect(ctx context.Context, user string, t Target, k ssh.Signer) (*ssh.Cli
 		}
 		user += "@" + t.Account + "@" + t.Address
 	}
-	cfg := &ssh.ClientConfig{User: user, HostKeyCallback: ssh.FixedHostKey(pinned()), Auth: []ssh.AuthMethod{ssh.PublicKeys(k)}}
+	gateway, hostKey, e := sshEndpoint(ctx)
+	if e != nil {
+		return nil, e
+	}
+	cfg := &ssh.ClientConfig{User: user, HostKeyCallback: ssh.FixedHostKey(hostKey), Auth: []ssh.AuthMethod{ssh.PublicKeys(k)}}
 	d := net.Dialer{Timeout: 12 * time.Second}
 	raw, e := d.DialContext(ctx, "tcp", gateway)
 	if e != nil {

@@ -41,7 +41,7 @@ func runMCP(q Request) (Result, error) {
 	return r, nil
 }
 func newMCP() *mcp.Server {
-	s := mcp.NewServer(&mcp.Implementation{Name: "jms", Version: "3.1.0-rc1"}, nil)
+	s := mcp.NewServer(&mcp.Implementation{Name: "jms", Version: "3.2.0-rc1"}, nil)
 	mcp.AddTool(s, tool("jms_status", "查看本地只读会话当前解锁的目标及到期时间。"), func(ctx context.Context, r *mcp.CallToolRequest, in empty) (*mcp.CallToolResult, Result, error) {
 		return nil, safeCall("status", Request{}), nil
 	})

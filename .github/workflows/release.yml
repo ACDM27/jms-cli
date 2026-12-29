@@ -35,7 +35,7 @@ jobs:
             if [[ "$platform" == windows-* ]]; then file=jms.exe; name=jms.exe; fi
             mkdir -p stage
             install -m755 "$file" "stage/$name"
-            cp -r README.md GUIDE.md RELEASE.md ADMIN.md NOTICE.txt AI.md skills stage/
+            cp -r ONBOARD.md README.md GUIDE.md RELEASE.md ADMIN.md NOTICE.txt AI.md skills stage/
             (cd stage && zip -qr "../dist/jms-$version-$platform.zip" .)
             rm -rf stage
           done
@@ -72,4 +72,4 @@ jobs:
           sha256sum -c SHA256SUMS.txt
           flags=()
           if [[ "$GITHUB_REF_NAME" == *-rc* ]]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "JMS $GITHUB_REF_NAME" "${flags[@]}" --notes "通用试用包，内置示例网关。SHA-256 校验，无企业签名。安装与部署请查看该标签的 README。" *.zip SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --title "JMS $GITHUB_REF_NAME" "${flags[@]}" --notes "通用试用包，使用 jms onboard 接入企业。SHA-256 校验，无企业签名。安装与部署请查看该标签的 README。" *.zip SHA256SUMS.txt

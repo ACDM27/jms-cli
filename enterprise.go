@@ -24,15 +24,16 @@ type Identity struct {
 	Open   string `json:"open_id"`
 }
 type Policy struct {
-	Version  string
-	User     string
-	Subject  string
-	Lark     string
-	LarkHash string
-	Expires  time.Time
-	Targets  map[string]Target
-	Read     []string
-	Approval ApprovalPolicy
+	Gateway, HostKey, API string
+	Version               string
+	User                  string
+	Subject               string
+	Lark                  string
+	LarkHash              string
+	Expires               time.Time
+	Targets               map[string]Target
+	Read                  []string
+	Approval              ApprovalPolicy
 }
 
 func digest(b []byte) string       { v := sha256.Sum256(b); return hex.EncodeToString(v[:]) }
@@ -59,6 +60,11 @@ func verifiedPolicy(data, sig []byte) (Policy, error) {
 	return p, nil
 }
 func loadPolicy() (Policy, error) {
+	if b, e := os.ReadFile(filepath.Join(dir, "enrolled.json")); e == nil {
+		return decodeEnrollment(b)
+	} else if !os.IsNotExist(e) {
+		return Policy{}, e
+	}
 	path := filepath.Join(dir, "enterprise.json")
 	b, e := os.ReadFile(path)
 	if e != nil {

@@ -33,7 +33,7 @@ def install(source, dest, version, target):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser()
-    cli.add_argument('--version', default='3.1.0-rc1')
+    cli.add_argument('--version', default='3.2.0-rc1')
     cli.add_argument('--prefix', type=Path, default=Path.home() / '.local' / 'bin')
     cli.add_argument('--local', type=Path)
     args = cli.parse_args()
