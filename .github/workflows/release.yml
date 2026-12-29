@@ -35,7 +35,7 @@ jobs:
             if [[ "$platform" == windows-* ]]; then file=jms.exe; name=jms.exe; fi
             mkdir -p stage
             install -m755 "$file" "stage/$name"
-            cp -r README.md NOTICE.txt AI.md skills stage/
+            cp -r README.md GUIDE.md RELEASE.md ADMIN.md NOTICE.txt AI.md skills stage/
             (cd stage && zip -qr "../dist/jms-$version-$platform.zip" .)
             rm -rf stage
           done
